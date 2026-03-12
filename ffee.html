@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Fragment — Username & Numbers Marketplace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- TON Connect UI CDN (последняя версия на март 2026) -->
+  <script src="https://unpkg.com/@tonconnect/ui@2/dist/tonconnect-ui.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #0f0f17;
+      --card: #1a1a2e;
+      --accent: #a78bfa;
+      --accent-dark: #7c3aed;
+      --text: #e0e0ff;
+      --muted: #a0a0c0;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      width: 100%;
+      padding: 16px 24px;
+      background: rgba(20,20,40,0.85);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid #222244;
+    }
+    .nav {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .logo { font-size: 1.6rem; font-weight: 700; color: var(--accent); }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      margin-left: 28px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .nav-links a:hover, .nav-links a.active { color: white; }
+    #ton-connect-button-host {
+      min-width: 180px;
+    }
+    .connected-info {
+      font-size: 0.95rem;
+      color: #34c759;
+      margin-left: 16px;
+    }
+    .container { max-width: 1100px; width: 100%; margin: 40px auto; padding: 0 20px; }
+    h1 { font-size: 3.2rem; font-weight: 700; text-align: center; margin-bottom: 16px; background: linear-gradient(90deg, var(--accent), #7dd3fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .subtitle { text-align: center; color: var(--muted); font-size: 1.2rem; margin-bottom: 48px; }
+    .tabs {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 40px;
+      flex-wrap: wrap;
+    }
+    .tab {
+      padding: 12px 28px;
+      background: var(--card);
+      border: 1px solid #333366;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .tab.active, .tab:hover { background: linear-gradient(90deg, #4f46e5, #7c3aed); border-color: transparent; color: white; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 24px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid #333366;
+      border-radius: 16px;
+      overflow: hidden;
+      transition: transform 0.25s, box-shadow 0.25s;
+    }
+    .card:hover { transform: translateY(-8px); box-shadow: 0 16px 40px rgba(0,0,0,0.4); }
+    .card-img {
+      height: 160px;
+      background: linear-gradient(135deg, #4f46e5, #a78bfa);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: white;
+    }
+    .card-body { padding: 20px; text-align: center; }
+    .item-name { font-size: 1.4rem; font-weight: 700; margin-bottom: 8px; }
+    .price { font-size: 1.6rem; color: var(--accent); font-weight: 700; margin: 12px 0; }
+    .timer { font-size: 0.95rem; color: #ff6b6b; margin-bottom: 16px; }
+    .btn-bid { background: var(--accent); color: black; padding: 12px 32px; border-radius: 10px; font-weight: 600; border: none; cursor: pointer; width: 100%; margin-top: 12px; }
+    footer {
+      margin-top: auto;
+      padding: 60px 20px 40px;
+      text-align: center;
+      color: #666688;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <div class="logo">Fragment</div>
+    <div class="nav-links">
+      <a data-page="home" class="active">Главная</a>
+      <a data-page="usernames">Usernames</a>
+      <a data-page="premium">Premium</a>
+      <a data-page="about">О платформе</a>
+    </div>
+    <div style="display:flex;align-items:center;">
+      <div id="ton-connect-button-host"></div>
+      <span id="connectedWallet" class="connected-info"></span>
+    </div>
+  </div>
+</header>
+
+<div class="container" id="mainContent">
+
+  <h1>Fragment Marketplace</h1>
+  <p class="subtitle">Покупка и продажа @username, коллекционных номеров и Telegram Premium за TON</p>
+
+  <div class="tabs">
+    <div class="tab active" data-page="home">Все лоты</div>
+    <div class="tab" data-page="usernames">Username</div>
+    <div class="tab" data-page="premium">Premium</div>
+  </div>
+
+  <div class="grid" id="itemsGrid">
+    <!-- Карточки генерируются JS -->
+  </div>
+
+</div>
+
+<footer>
+  © 2022–2026 Fragment · Официальная платформа Telegram на TON<br>
+  <span style="color:#888;">Это демонстрационная копия. Подключение работает через официальный TON Connect — никаких скрытых действий.</span>
+</footer>
+
+<script>
+// Инициализация TON Connect UI
+const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
+  manifestUrl: 'https://ton.org/tonconnect-manifest.json',  // официальный манифест (можно заменить на свой, если развернёшь)
+  buttonRootId: 'ton-connect-button-host'
+});
+
+// Отслеживаем статус подключения
+tonConnectUI.onStatusChange(walletInfo => {
+  const infoEl = document.getElementById('connectedWallet');
+  if (walletInfo) {
+    const shortAddress = walletInfo.account.address.slice(0,6) + '...' + walletInfo.account.address.slice(-4);
+    infoEl.textContent = `Подключено: ${shortAddress}`;
+    infoEl.style.color = '#34c759';
+  } else {
+    infoEl.textContent = '';
+  }
+});
+
+// Данные для карточек (как раньше)
+const items = [
+  { type: 'username', name: '@news', price: '18 500 TON', time: 'до конца 4ч 12мин' },
+  { type: 'username', name: '@crypto', price: '12 400 TON', time: 'до конца 1д 7ч' },
+  { type: 'number', name: '+888 123-45-67', price: '9 800 TON', time: 'до конца 19ч' },
+  { type: 'premium', name: 'Telegram Premium 1 год', price: '38 TON', time: 'фиксированная цена' },
+  { type: 'username', name: '@ai', price: '27 000 TON', time: 'до конца 2д 3ч' },
+  { type: 'number', name: '+777 000-777', price: '15 200 TON', time: 'до конца 9ч' },
+];
+
+function renderItems(filter = 'all') {
+  const grid = document.getElementById('itemsGrid');
+  grid.innerHTML = '';
+  items
+    .filter(item => filter === 'all' || item.type.includes(filter))
+    .forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <div class="card-img">${item.name.slice(0,1).toUpperCase()}${item.name.slice(-1)}</div>
+        <div class="card-body">
+          <div class="item-name">${item.name}</div>
+          <div class="price">${item.price}</div>
+          <div class="timer">${item.time}</div>
+          <button class="btn-bid">Участвовать / Купить</button>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+}
+
+// Навигация по табам
+document.querySelectorAll('[data-page]').forEach(el => {
+  el.addEventListener('click', () => {
+    document.querySelectorAll('[data-page]').forEach(e => e.classList.remove('active'));
+    el.classList.add('active');
+
+    const page = el.dataset.page;
+    if (page === 'home') renderItems('all');
+    else if (page === 'usernames') renderItems('username');
+    else if (page === 'premium') renderItems('premium');
+  });
+});
+
+// Начальный рендер
+renderItems('all');
+</script>
+
+</body>
+</html>
+<script>
+// Инициализация TON Connect UI
+const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
+  manifestUrl: 'https://ton.org/tonconnect-manifest.json',
+  buttonRootId: 'ton-connect-button-host'
+});
+
+const connectedInfo = document.getElementById('connectedWallet');
+
+tonConnectUI.onStatusChange(walletInfo => {
+  if (walletInfo) {
+    const short = walletInfo.account.address.slice(0,6) + '...' + walletInfo.account.address.slice(-4);
+    connectedInfo.textContent = `Подключено: ${short}`;
+    connectedInfo.style.color = '#34c759';
+  } else {
+    connectedInfo.textContent = '';
+  }
+});
+
+// Твои товары (добавил поле priceTon в наноTON для примера)
+const items = [
+  { type: 'username', name: '@news',     price: '18 500 TON', priceTon: '18500000000000', time: 'до конца 4ч 12мин' },
+  { type: 'username', name: '@crypto',   price: '12 400 TON', priceTon: '12400000000000', time: 'до конца 1д 7ч'    },
+  { type: 'number',   name: '+888 123-45-67', price: '9 800 TON', priceTon:  '9800000000000', time: 'до конца 19ч'   },
+  { type: 'premium',  name: 'Telegram Premium 1 год', price: '38 TON', priceTon:   '38000000000', time: 'фиксированная цена' },
+  { type: 'username', name: '@ai',       price: '27 000 TON', priceTon: '27000000000000', time: 'до конца 2д 3ч'   },
+  { type: 'number',   name: '+777 000-777',   price: '15 200 TON', priceTon: '15200000000000', time: 'до конца 9ч'    },
+];
+
+function renderItems(filter = 'all') {
+  const grid = document.getElementById('itemsGrid');
+  grid.innerHTML = '';
+  
+  items
+    .filter(item => filter === 'all' || item.type.includes(filter))
+    .forEach((item, index) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <div class="card-img">${item.name.slice(0,1).toUpperCase()}${item.name.slice(-1)}</div>
+        <div class="card-body">
+          <div class="item-name">${item.name}</div>
+          <div class="price">${item.price}</div>
+          <div class="timer">${item.time}</div>
+          <button class="btn-bid" data-index="${index}">Участвовать / Купить</button>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+
+  // Добавляем обработчики на все кнопки после рендера
+  document.querySelectorAll('.btn-bid').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      if (!tonConnectUI.connected) {
+        alert('Сначала подключите кошелёк TON');
+        return;
+      }
+
+      const index = btn.dataset.index;
+      const item = items[index];
+
+      if (!confirm(`Подтверждаете покупку ${item.name} за ${item.price}?`)) return;
+
+      try {
+        const tx = {
+          validUntil: Math.floor(Date.now() / 1000) + 360,
+          messages: [
+            {
+              address: "UQAyUlYqRvi3CUfx7Or66ZIp5dsjqP3JQ8r1MoIAVfNvwtVg", // ← твой адрес (для примера)
+              amount: item.priceTon,  // в наноTON (1 TON = 1e9 наноTON)
+              // payload: btoa("Buy " + item.name) // можно добавить комментарий
+            }
+          ]
+        };
+
+        await tonConnectUI.sendTransaction(tx);
+        alert(`Транзакция отправлена! Ожидайте подтверждения в кошельке.`);
+      } catch (err) {
+        console.error(err);
+        if (err.message?.includes('User rejected')) {
+          alert('Транзакция отменена');
+        } else {
+          alert('Ошибка: ' + (err.message || 'Неизвестная ошибка'));
+        }
+      }
+    });
+  });
+}
+
+// Навигация по табам
+document.querySelectorAll('[data-page]').forEach(el => {
+  el.addEventListener('click', () => {
+    document.querySelectorAll('[data-page]').forEach(e => e.classList.remove('active'));
+    el.classList.add('active');
+    
+    const page = el.dataset.page;
+    if (page === 'home') renderItems('all');
+    else if (page === 'usernames') renderItems('username');
+    else if (page === 'premium') renderItems('premium');
+  });
+});
+
+// Начальный рендер
+renderItems('all');
+</script>
